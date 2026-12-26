@@ -83,7 +83,6 @@
 				success: function(data) {
 					//location = data;
 
-					console.log('token = ' + data);
 
 					var resultType = document.getElementById('result-type');
 					var resultData = document.getElementById('result-data');
@@ -100,7 +99,6 @@
 						onSuccess: function(result) {
 							changeResult('success', result);
 							console.log(result.status_message);
-							console.log(result);
 							$("#payment-form").submit();
 						},
 						onPending: function(result) {
@@ -108,10 +106,8 @@
 							console.log(result.status_message);
 							$("#payment-form").submit();
 						},
-						onError: function(result) {
-							changeResult('error', result);
-							console.log(result.status_message);
-							$("#payment-form").submit();
+						onError: function() {
+							alert('Pembayaran gagal. Silakan coba kembali.');
 						}
 					});
 				}

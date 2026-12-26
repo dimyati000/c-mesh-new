@@ -93,15 +93,31 @@ class Snap extends CI_Controller
 			'expiry'             => $custom_expiry
 		);
 
-		error_log(json_encode($transaction_data));
 		$snapToken = $this->midtrans->getSnapToken($transaction_data);
-		error_log($snapToken);
 		echo $snapToken;
 	}
 // kirim data ke tb_midtrans
 	public function finish()
 	{
-		$result = json_decode($this->input->post('result_data'), true);
+		$raw = $this->input->post('result_data');
+		$result = is_string($raw) ? json_decode($raw, true) : null;
+		foreach (['order_id', 'gross_amount', 'payment_type', 'transaction_time', 'status_code'] as $field) {
+			if (!is_scalar($result[$field] ?? null) || trim((string) $result[$field]) === '') {
+				return show_error('Data pembayaran tidak lengkap.', 400);
+			}
+		}
+		if (!in_array((string) $result['status_code'], ['200', '201'], true)) {
+			return show_error('Pembayaran tidak dapat diproses.', 400);
+		}
+
+		// QRIS dan dompet digital tidak memerlukan virtual account.
+		$va = $result['va_numbers'][0] ?? [];
+		$bank = $va['bank'] ?? $result['bank'] ?? '';
+		$number = $va['va_number'] ?? '';
+		if (isset($result['permata_va_number'])) {
+			$bank = 'permata';
+			$number = $result['permata_va_number'];
+		}
 		$nama = $this->input->post("nama");
 		$alamat = $this->input->post("alamat");
 		$noTelp = $this->input->post("noTelp");
@@ -113,9 +129,9 @@ class Snap extends CI_Controller
 			"gross_amount" => $result['gross_amount'],
 			"payment_type" => $result['payment_type'],
 			"transaction_time" => $result['transaction_time'],
-			"bank" => $result['va_numbers'][0]['bank'],
-			"va_number" => $result['va_numbers'][0]['va_number'],
-			"pdf_url" => $result['pdf_url'],
+			"bank" => $bank,
+			"va_number" => $number,
+			"pdf_url" => $result['pdf_url'] ?? '',
 			"status_code" => $result['status_code'],
 			"noTelp" => $noTelp,
 			"email" => $email

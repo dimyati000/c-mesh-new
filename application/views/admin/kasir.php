@@ -100,8 +100,6 @@
 										<!-- <button class="btn btn-warning" onclick="print()">Print</button> -->
 										<!-- <a href="<?php echo base_url('Kasir/detail');?>" onclick="window.open(link, '_blank')" class="btn btn-warning">
 												<i class="fas fa-print"> Print</i></a> -->
-										<!-- <a href="<?php echo base_url('Transaksi/detail/' + $inv->idInvoice ); ?>" onclick="printKasir()" class="btn btn-warning">
-												<i class="fas fa-print"> Print</i></a> -->
 										
 										<input type="submit" name="save" value="Simpan Data" class="btn btn-success">
 									</div>
